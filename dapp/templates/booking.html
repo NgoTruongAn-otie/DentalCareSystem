@@ -1,0 +1,63 @@
+{% extends 'layout/base.html' %}
+
+{% block title %}Đặt lịch khám - Nha khoa PAC{% endblock %}
+
+{% block content %}
+<div class="mx-auto" style="max-width: 800px;">
+    <div class="card shadow-sm border-0 rounded-3 mb-4">
+        <div class="card-body p-4 p-md-5">
+            <h4 class="fw-bold mb-1">Đăng ký lịch khám</h4>
+            <p class="text-muted small mb-4">Vui lòng điền thông tin bên dưới để đặt lịch khám nha khoa.</p>
+
+            <form action="/booking" method="POST">
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Họ và tên <span class="text-danger">*</span></label>
+                        <input type="text" name="hoTen" class="form-control" placeholder="Nhập họ và tên" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Số điện thoại <span class="text-danger">*</span></label>
+                        <input type="tel" name="soDienThoai" class="form-control" placeholder="Nhập số điện thoại" required>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Chọn bác sĩ <span class="text-danger">*</span></label>
+                    <select name="maBS" class="form-select" required>
+                        <option value="1">BS. Trần Minh Khoa - Chỉnh nha</option>
+                        <option value="2">BS. Lê Thu Hà - Nha khoa tổng quát</option>
+                        <option value="3">BS. Phạm Quốc Bảo - Cấy ghép Implant</option>
+                    </select>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Ngày khám <span class="text-danger">*</span></label>
+                        <input type="date" name="ngayKham" class="form-control" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Khung giờ khám <span class="text-danger">*</span></label>
+                        <select name="khungGio" class="form-select" required>
+                            <option value="08:00 - 09:00">08:00 - 09:00</option>
+                            <option value="09:00 - 10:00">09:00 - 10:00</option>
+                            <option value="10:00 - 11:00">10:00 - 11:00</option>
+                            <option value="14:00 - 15:00">14:00 - 15:00</option>
+                            <option value="15:00 - 16:00">15:00 - 16:00</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label fw-semibold">Lý do khám / Triệu chứng</label>
+                    <textarea name="lyDoKham" class="form-control" rows="3" placeholder="Nhập lý do khám hoặc triệu chứng của bạn..."></textarea>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary px-4 py-2">Xác nhận đặt lịch</button>
+                    <button type="reset" class="btn btn-light border px-4 py-2 text-secondary">Hủy bỏ</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
