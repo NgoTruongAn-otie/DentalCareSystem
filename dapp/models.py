@@ -1,7 +1,7 @@
 import enum
 from dapp import db, app
 from sqlalchemy import Column, Integer, Float, String, Text, Boolean, ForeignKey, Enum, DateTime
-
+from flask_login import UserMixin
 
 class UserRole(enum.Enum):
     ADMIN = 'ADMIN'
@@ -16,7 +16,7 @@ class BaseModel(db.Model):
     id = Column(Integer, primary_key=True, autoincrement=True)
 
 
-class NguoiDung(BaseModel):
+class NguoiDung(BaseModel, UserMixin):
     ho = Column(String(50), nullable=False)
     ten = Column(String(50), nullable=False)
     soDienThoai = Column(String(15), nullable=False, unique=True)
