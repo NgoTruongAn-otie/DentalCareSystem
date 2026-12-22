@@ -11,13 +11,15 @@
             crossorigin="anonymous"></script>
 </head>
 
-<body class="bg-light">
-{% block header %}
-    {% include 'layout/header.html' %}
-{% endblock %}
+<body class="d-flex flex-column min-vh-100 bg-light">
+    {% block header %}
+        {% include 'layout/header.html' %}
+    {% endblock %}
 
-<div class="container my-4">
-    {% block content %}{% endblock %}
-</div>
+    <div class="container my-4 flex-grow-1">
+        {% block content %}{% endblock %}
+    </div>
+
+    {% include 'layout/footer.html' %}
 </body>
 </html>

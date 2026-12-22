@@ -8,6 +8,16 @@
         <div class="card-body p-4 p-md-5">
             <h4 class="fw-bold mb-1">Đăng ký lịch khám</h4>
             <p class="text-muted small mb-4">Vui lòng điền thông tin bên dưới để đặt lịch khám nha khoa.</p>
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                    <div class="alert alert-{{ category }} alert-dismissible fade show">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
 
             <form action="/booking" method="POST">
                 <div class="row g-3 mb-3">
@@ -24,9 +34,9 @@
                 <div class="mb-3">
                     <label class="form-label fw-semibold">Chọn bác sĩ <span class="text-danger">*</span></label>
                     <select name="maBS" class="form-select" required>
-                        <option value="1">BS. Trần Minh Khoa - Chỉnh nha</option>
-                        <option value="2">BS. Lê Thu Hà - Nha khoa tổng quát</option>
-                        <option value="3">BS. Phạm Quốc Bảo - Cấy ghép Implant</option>
+                         {% for bs in bac_si_list %}
+                        <option value="{{ bs.id }}">BS. {{ bs.ho }} {{ bs.ten }}</option>
+                        {% endfor %}
                     </select>
                 </div>
 

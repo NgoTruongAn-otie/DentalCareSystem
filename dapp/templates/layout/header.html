@@ -9,21 +9,56 @@
                 <li class="nav-item">
                     <a class="nav-link {{ 'active fw-bold text-primary' if request.path == '/' else '' }}" href="/">Trang chủ</a>
                 </li>
-                <li class="nav-item">
-                    <a class="nav-link {{ 'active fw-bold text-primary' if request.path == '/booking' else '' }}" href="/booking">Đặt lịch khám</a>
-                </li>
 
                 {% if current_user.is_authenticated %}
-                <li class="nav-item">
-                    <span class="nav-link text-dark fw-semibold">Xin chào, {{ current_user.ho }} {{ current_user.ten }}</span>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link text-danger" href="/logout">Đăng xuất</a>
-                </li>
+                    {% if current_user.vaiTro.name == 'BENH_NHAN' %}
+                        <li class="nav-item">
+                            <a class="nav-link {{ 'active fw-bold text-primary' if request.path == '/booking' else '' }}"
+                               href="/booking">Đặt lịch khám</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {{ 'active fw-bold text-primary' if request.path == '/appointments' else '' }}"
+                               href="/appointments">Tra cứu lịch khám</a>
+                        </li>
+                    {% elif current_user.vaiTro.name == 'ADMIN' %}
+                        <li class="nav-item">
+                            <a class="nav-link fw-semibold text-warning" href="/admin">Quản trị</a>
+                        </li>
+                    {% elif current_user.vaiTro.name == 'BAC_SI' %}
+                        <li class="nav-item">
+                            <a class="nav-link {{ 'active fw-bold text-primary' if request.path == '/doctor/appointments' else '' }}"
+                               href="/doctor/appointments">Lịch khám trong ngày</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {{ 'active fw-bold text-primary' if request.path == '/treatment' else '' }}"
+                               href="/treatment">Lập phiếu điều trị</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {{ 'active fw-bold text-primary' if request.path == '/doctor/patients' else '' }}"
+                               href="/doctor/patients">Hồ sơ bệnh nhân</a>
+                        </li>
+                    {% elif current_user.vaiTro.name == 'NHAN_VIEN' %}
+                        <li class="nav-item">
+                            <a class="nav-link {{ 'active fw-bold text-primary' if request.path == '/staff/appointments' else '' }}"
+                               href="/staff/appointments">Quản lý lịch khám</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {{ 'active fw-bold text-primary' if request.path == '/staff/invoices' else '' }}"
+                               href="/staff/invoices">Hóa đơn &amp; Thu tiền</a>
+                        </li>
+                    {% endif %}
+
+                    <li class="nav-item">
+                        <span class="nav-link text-dark fw-semibold">Xin chào, {{ current_user.ho }} {{ current_user.ten }}</span>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-danger" href="/logout">Đăng xuất</a>
+                    </li>
                 {% else %}
-                <li class="nav-item">
-                    <a class="nav-link {{ 'active fw-bold text-primary' if request.path in ['/login', '/register'] else '' }}" href="/login">Đăng nhập</a>
-                </li>
+                    <li class="nav-item">
+                        <a class="nav-link {{ 'active fw-bold text-primary' if request.path in ['/login', '/register'] else '' }}"
+                           href="/login">Đăng nhập</a>
+                    </li>
                 {% endif %}
             </ul>
         </div>

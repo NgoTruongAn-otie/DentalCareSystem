@@ -1,0 +1,79 @@
+{% extends 'layout/base.html' %}
+
+{% block title %}Tra cứu hồ sơ bệnh nhân - Nha khoa PAC{% endblock %}
+
+{% block content %}
+<div class="card shadow-sm border-0 rounded-3">
+    <div class="card-body p-4">
+        <h4 class="fw-bold mb-3">Tra cứu hồ sơ bệnh nhân</h4>
+
+        <form method="get" action="/doctor/patients" class="row g-2 mb-4">
+            <div class="col-md-9">
+                <input type="text" name="kw" class="form-control" placeholder="Tìm theo họ tên hoặc số điện thoại bệnh nhân..." value="{{ kw }}">
+            </div>
+            <div class="col-md-3">
+                <button type="submit" class="btn btn-primary w-100">Tra cứu</button>
+            </div>
+        </form>
+
+        <div class="table-responsive">
+            <table class="table table-bordered align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Mã phiếu</th>
+                        <th>Bệnh nhân</th>
+                        <th>SĐT</th>
+                        <th>Chẩn đoán</th>
+                        <th>Hướng điều trị</th>
+                        <th>Dịch vụ đã làm</th>
+                        <th>Đơn thuốc</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for hs in ds_ho_so %}
+                    <tr>
+                        <td>#{{ hs.id }}</td>
+                        <td class="fw-semibold">
+                            {{ hs.lichKham.hoTen if hs.lichKham else 'Khám trực tiếp' }}
+                        </td>
+                        <td>
+                            {{ hs.lichKham.soDienThoai if hs.lichKham else '-' }}
+                        </td>
+                        <td>{{ hs.chanDoan }}</td>
+                        <td>{{ hs.huongDieuTri or '-' }}</td>
+                        <td>
+                            {% if hs.chiTietDichVu %}
+                                <ul class="mb-0 ps-3 small">
+                                    {% for ct in hs.chiTietDichVu %}
+                                    <li>{{ ct.dichVu.tenDichVu }}</li>
+                                    {% endfor %}
+                                </ul>
+                            {% else %}
+                                <span class="text-muted small">Chưa có dịch vụ</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if hs.donThuoc and hs.donThuoc.chiTietDonThuoc %}
+                                <ul class="mb-0 ps-3 small">
+                                    {% for dt in hs.donThuoc.chiTietDonThuoc %}
+                                    <li>{{ dt.thuoc.tenThuoc }} (SL: {{ dt.soLuong }}) - {{ dt.lieuDung }}</li>
+                                    {% endfor %}
+                                </ul>
+                            {% else %}
+                                <span class="text-muted small">Không kê thuốc</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="7" class="text-center text-muted py-4">
+                            Không tìm thấy hồ sơ bệnh nhân nào phù hợp!
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

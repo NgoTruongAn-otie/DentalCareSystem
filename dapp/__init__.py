@@ -10,3 +10,7 @@ db = SQLAlchemy(app=app)
 
 app.secret_key = 'nhakhoapac@123'
 login = LoginManager(app=app)
+
+login.login_view = 'login_view'
+login.login_message = 'Vui lòng đăng nhập để sử dụng chức năng này!'
+login.login_message_category = 'warning'

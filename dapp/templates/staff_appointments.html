@@ -1,0 +1,77 @@
+{% extends 'layout/base.html' %}
+
+{% block title %}Quản lý lịch khám (Lễ tân) - Nha khoa PAC{% endblock %}
+
+{% block content %}
+<div class="card shadow-sm border-0 rounded-3">
+    <div class="card-body p-4">
+        <h4 class="fw-bold mb-3">Quản lý &amp; Tiếp nhận lịch khám (Lễ tân)</h4>
+
+        <form method="get" action="/staff/appointments" class="row g-2 mb-4">
+            <div class="col-md-6">
+                <input type="text" name="kw" class="form-control" placeholder="Tìm theo họ tên hoặc SĐT..." value="{{ kw }}">
+            </div>
+            <div class="col-md-3">
+                <input type="date" name="ngayKham" class="form-control" value="{{ request.args.get('ngayKham', '') }}">
+            </div>
+            <div class="col-md-3">
+                <button type="submit" class="btn btn-primary w-100">Lọc lịch khám</button>
+            </div>
+        </form>
+
+        <div class="table-responsive">
+            <table class="table table-bordered align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>#</th>
+                        <th>Bệnh nhân</th>
+                        <th>SĐT</th>
+                        <th>Bác sĩ</th>
+                        <th>Ngày &amp; Giờ</th>
+                        <th>Trạng thái</th>
+                        <th>Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for l in ds_lich %}
+                    <tr>
+                        <td>#{{ l.id }}</td>
+                        <td class="fw-semibold">{{ l.hoTen }}</td>
+                        <td>{{ l.soDienThoai }}</td>
+                        <td>{{ l.bacSi.ho }} {{ l.bacSi.ten }}</td>
+                        <td>{{ l.ngayKham.strftime('%d/%m/%Y') }} - {{ l.khungGio }}</td>
+                        <td>
+                            {% if l.trangThai == 'Đã đặt' %}
+                                <span class="badge bg-warning text-dark">Đã đặt</span>
+                            {% elif l.trangThai == 'Đã tiếp nhận' %}
+                                <span class="badge bg-info text-dark">Đã tiếp nhận</span>
+                            {% elif l.trangThai == 'Đã khám' %}
+                                <span class="badge bg-success">Đã khám</span>
+                            {% else %}
+                                <span class="badge bg-secondary">{{ l.trangThai }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if l.trangThai == 'Đã đặt' %}
+                            <form method="post" action="/staff/appointments/confirm/{{ l.id }}" class="d-inline">
+                                <button type="submit" class="btn btn-sm btn-success">Tiếp nhận</button>
+                            </form>
+                            <form method="post" action="/appointments/cancel/{{ l.id }}" class="d-inline" onsubmit="return confirm('Xác nhận hủy lịch khám này?');">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Hủy</button>
+                            </form>
+                            {% else %}
+                                <span class="text-muted small">-</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="7" class="text-center text-muted py-4">Không có lịch khám nào phù hợp!</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

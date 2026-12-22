@@ -1,0 +1,64 @@
+{% extends 'layout/base.html' %}
+
+{% block title %}Hóa đơn &amp; Thu tiền - Nha khoa PAC{% endblock %}
+
+{% block content %}
+<div class="card shadow-sm border-0 rounded-3">
+    <div class="card-body p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h4 class="fw-bold mb-0">Danh sách hóa đơn &amp; Thu tiền (Thu ngân)</h4>
+            <button onclick="window.print()" class="btn btn-outline-secondary btn-sm d-print-none">In danh sách</button>
+        </div>
+
+        <form method="get" action="/staff/invoices" class="row g-2 mb-4 d-print-none">
+            <div class="col-md-9">
+                <input type="text" name="kw" class="form-control" placeholder="Tìm theo mã hóa đơn (VD: 1, 2)..." value="{{ kw }}">
+            </div>
+            <div class="col-md-3">
+                <button type="submit" class="btn btn-primary w-100">Tìm hóa đơn</button>
+            </div>
+        </form>
+
+        <div class="table-responsive">
+            <table class="table table-bordered align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Mã HĐ</th>
+                        <th>Mã phiếu</th>
+                        <th>Bệnh nhân</th>
+                        <th>Ngày lập</th>
+                        <th class="text-end">Tiền DV</th>
+                        <th class="text-end">Tiền thuốc</th>
+                        <th class="text-center">VAT</th>
+                        <th class="text-end">Tổng thanh toán</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for hd in ds_hoa_don %}
+                    <tr>
+                        <td class="fw-semibold">#{{ hd.id }}</td>
+                        <td>#{{ hd.phieuDieuTri_id }}</td>
+                        <td>
+                            {% if hd.phieuDieuTri and hd.phieuDieuTri.lichKham %}
+                                {{ hd.phieuDieuTri.lichKham.hoTen }} ({{ hd.phieuDieuTri.lichKham.soDienThoai }})
+                            {% else %}
+                                Khám trực tiếp
+                            {% endif %}
+                        </td>
+                        <td>{{ hd.ngayThanhToan.strftime('%d/%m/%Y %H:%M') }}</td>
+                        <td class="text-end">{{ "{:,.0f}".format(hd.tongTienDichVu) }}đ</td>
+                        <td class="text-end">{{ "{:,.0f}".format(hd.tongTienThuoc) }}đ</td>
+                        <td class="text-center">{{ (hd.vat * 100)|int }}%</td>
+                        <td class="text-end fw-bold text-primary">{{ "{:,.0f}".format(hd.tongThanhToan) }}đ</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="8" class="text-center text-muted py-4">Chưa có hóa đơn nào được lập!</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

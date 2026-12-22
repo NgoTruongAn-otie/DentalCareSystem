@@ -1,0 +1,70 @@
+{% extends 'layout/base.html' %}
+
+{% block title %}Lập phiếu điều trị - Nha khoa PAC{% endblock %}
+
+{% block content %}
+<div class="mx-auto" style="max-width: 850px;">
+    <div class="card shadow-sm border-0 rounded-3">
+        <div class="card-body p-4 p-md-5">
+            <h4 class="fw-bold mb-3">Lập phiếu điều trị &amp; Kê đơn thuốc</h4>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                    <div class="alert alert-{{ category }} alert-dismissible fade show">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <form method="POST" action="/treatment">
+                <!-- Nếu bác sĩ bấm từ Lịch khám trong ngày sang (/treatment?lich_id=1) -->
+                <input type="hidden" name="lich_id" value="{{ request.args.get('lich_id', '') }}">
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Chẩn đoán <span class="text-danger">*</span></label>
+                    <textarea name="chanDoan" class="form-control" rows="2" required></textarea>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Hướng điều trị</label>
+                    <textarea name="huongDieuTri" class="form-control" rows="2"></textarea>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Chọn dịch vụ điều trị <span class="text-danger">*</span></label>
+                    <select name="dichVu_id" class="form-select" multiple required>
+                        {% for dv in dich_vu_list %}
+                        <option value="{{ dv.id }}">{{ dv.tenDichVu }} - {{ "{:,.0f}".format(dv.donGia) }} VNĐ</option>
+                        {% endfor %}
+                    </select>
+                    <small class="text-muted">Giữ phím Ctrl để chọn nhiều dịch vụ.</small>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label fw-semibold">Kê đơn thuốc (chỉ hiển thị thuốc còn hạn)</label>
+                    <div class="row g-2">
+                        <div class="col-md-5">
+                            <select name="thuoc_id" class="form-select">
+                                <option value="">-- Không kê thuốc --</option>
+                                {% for t in thuoc_list %}
+                                <option value="{{ t.id }}">{{ t.tenThuoc }} ({{ "{:,.0f}".format(t.donGia) }}đ/{{ t.donViTinh }})</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <input type="number" name="soLuong" class="form-control" placeholder="Số lượng" min="1" value="1">
+                        </div>
+                        <div class="col-md-5">
+                            <input type="text" name="lieuDung" class="form-control" placeholder="Liều dùng (VD: 2 viên/ngày)">
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary px-4">Lưu phiếu &amp; Tính hóa đơn (VAT 10%)</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

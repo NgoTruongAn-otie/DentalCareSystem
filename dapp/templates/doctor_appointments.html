@@ -1,0 +1,65 @@
+{% extends 'layout/base.html' %}
+
+{% block title %}Lịch khám trong ngày - Nha khoa PAC{% endblock %}
+
+{% block content %}
+<div class="card shadow-sm border-0 rounded-3">
+    <div class="card-body p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+            <div>
+                <h4 class="fw-bold mb-1">Lịch khám trong ngày</h4>
+                <p class="text-muted small mb-0">Bác sĩ: <strong>BS. {{ current_user.ho }} {{ current_user.ten }}</strong></p>
+            </div>
+            <form method="get" action="/doctor/appointments" class="d-flex gap-2">
+                <input type="date" name="ngayKham" class="form-control" value="{{ ngay_chon }}">
+                <button type="submit" class="btn btn-primary text-nowrap">Xem lịch</button>
+            </form>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-bordered align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Khung giờ</th>
+                        <th>Bệnh nhân</th>
+                        <th>Số điện thoại</th>
+                        <th>Lý do khám</th>
+                        <th>Trạng thái</th>
+                        <th>Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for l in ds_lich %}
+                    <tr>
+                        <td class="fw-semibold">{{ l.khungGio }}</td>
+                        <td>{{ l.hoTen }}</td>
+                        <td>{{ l.soDienThoai }}</td>
+                        <td>{{ l.lyDoKham or '-' }}</td>
+                        <td>
+                            <span class="badge bg-{{ 'success' if l.trangThai == 'Đã khám' else 'primary' }}">
+                                {{ l.trangThai }}
+                            </span>
+                        </td>
+                        <td>
+                            {% if l.trangThai == 'Đã đặt' %}
+                            <a href="/treatment?lich_id={{ l.id }}" class="btn btn-sm btn-success">
+                                Lập phiếu điều trị
+                            </a>
+                            {% else %}
+                            <span class="text-muted small">Đã hoàn tất</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6" class="text-center text-muted py-4">
+                            Không có lịch khám nào trong ngày {{ ngay_chon }}.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

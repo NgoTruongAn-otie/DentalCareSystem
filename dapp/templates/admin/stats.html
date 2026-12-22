@@ -1,0 +1,82 @@
+{% extends 'admin/master.html' %}
+
+{% block body %}
+<h2 class="text-center text-primary mb-4">BÁO CÁO DOANH THU PHÒNG KHÁM</h2>
+
+<form method="get" action="/admin/statsview/" class="row g-3 mb-4">
+    <div class="col-auto">
+        <label class="col-form-label fw-bold">Chọn năm:</label>
+    </div>
+    <div class="col-auto">
+        <input type="number" name="year" class="form-control" value="{{ selected_year }}">
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-primary">Lọc dữ liệu</button>
+    </div>
+</form>
+
+<div class="row">
+    <div class="col-md-5">
+        <h5 class="fw-bold">Doanh thu theo tháng ({{ selected_year }})</h5>
+        <table class="table table-bordered">
+            <thead class="table-light">
+                <tr>
+                    <th>Tháng</th>
+                    <th>Tiền dịch vụ</th>
+                    <th>Tiền thuốc</th>
+                    <th>Tổng (+VAT)</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for s in month_stats %}
+                <tr>
+                    <td>Tháng {{ s[0]|int }}</td>
+                    <td>{{ "{:,.0f}".format(s[1] or 0) }} đ</td>
+                    <td>{{ "{:,.0f}".format(s[2] or 0) }} đ</td>
+                    <td class="fw-bold text-danger">{{ "{:,.0f}".format(s[3] or 0) }} đ</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="4" class="text-center text-muted">Không có dữ liệu doanh thu!</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="col-md-7">
+        <canvas id="revenueChart"></canvas>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    window.onload = function () {
+        const ctx = document.getElementById('revenueChart');
+        let labels = [];
+        let data = [];
+
+        {% for s in month_stats %}
+            labels.push('Tháng {{ s[0]|int }}');
+            data.push({{ s[3] or 0 }});
+        {% endfor %}
+
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Tổng doanh thu (VNĐ)',
+                    data: data,
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                scales: {
+                    y: { beginAtZero: true }
+                }
+            }
+        });
+    }
+</script>
+{% endblock %}
