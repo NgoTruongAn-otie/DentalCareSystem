@@ -2,6 +2,7 @@ from flask_admin import Admin, AdminIndexView, BaseView, expose
 from flask_admin.contrib.sqla import ModelView
 from flask_login import current_user, logout_user
 from flask import redirect, request
+from wtforms import FloatField
 
 from dapp import app, db, dao
 from dapp.models import NguoiDung, UserRole, DichVu, Thuoc, LichKham, HoaDon
@@ -29,6 +30,8 @@ class BaseAdminView(BaseView):
 # 1. Quản lý DANH MỤC THUỐC
 class ThuocView(AdminView):
     column_list = ['id', 'tenThuoc', 'donViTinh', 'donGia', 'soLuongTon', 'hanSuDung', 'active']
+    form_columns = ['tenThuoc', 'donViTinh', 'donGia', 'soLuongTon', 'hanSuDung', 'active']
+    form_overrides = {'donGia': FloatField}
     column_searchable_list = ['tenThuoc']
     column_filters = ['tenThuoc', 'donGia', 'active', 'hanSuDung']
     can_export = True
@@ -46,8 +49,15 @@ class ThuocView(AdminView):
 # 2. Quản lý DANH MỤC DỊCH VỤ
 class DichVuView(AdminView):
     column_list = ['id', 'tenDichVu', 'donGia', 'moTa']
+    form_columns = ['tenDichVu', 'donGia', 'moTa']
+    form_overrides = {'donGia': FloatField}
     column_searchable_list = ['tenDichVu']
     edit_modal = True
+    column_labels = {
+        'tenDichVu': 'Tên dịch vụ',
+        'donGia': 'Đơn giá',
+        'moTa': 'Mô tả'
+    }
 
 
 # 3. Trang BÁO CÁO DOANH THU
@@ -62,6 +72,42 @@ class StatsView(BaseAdminView):
                            doctor_stats=doctor_stats,
                            selected_year=year)
 
+# 4. Quản lý NGƯỜI DÙNG
+class NguoiDungView(AdminView):
+    column_exclude_list = ['matKhau']
+    column_labels = {
+        'ho': 'Họ',
+        'ten': 'Tên',
+        'soDienThoai': 'Số điện thoại',
+        'email': 'Email',
+        'tenDangNhap': 'Tên đăng nhập',
+        'matKhau': 'Mật khẩu',
+        'vaiTro': 'Vai trò',
+    }
+
+# 5. Quản lý LỊCH KHÁM
+class LichKhamView(AdminView):
+    column_labels = {
+        'bacSi': 'Bác sĩ',
+        'benhNhan': 'Bệnh nhân',
+        'hoTen': 'Họ tên',
+        'soDienThoai': 'Số điện thoại',
+        'ngayKham': 'Ngày khám',
+        'khungGio': 'Khung giờ',
+        'lyDoKham': 'Lý do khám',
+        'trangThai': 'Trạng thái',
+    }
+
+# 6. Quản lý HÓA ĐƠN
+class HoaDonView(AdminView):
+    column_labels = {
+        'ngayThanhToan': 'Ngày thanh toán',
+        'tongTienDichVu': 'Tổng tiền dịch vụ',
+        'tongTienThuoc': 'Tổng tiền thuốc',
+        'vat': 'VAT',
+        'tongThanhToan': 'Tổng thanh toán',
+        'phieuDieuTri': 'Phiếu điều trị',
+    }
 
 class LogoutView(BaseAdminView):
     @expose('/')
@@ -69,11 +115,10 @@ class LogoutView(BaseAdminView):
         logout_user()
         return redirect('/admin')
 
-
-admin.add_view(AdminView(NguoiDung, db.session, name='Người dùng'))
+admin.add_view(NguoiDungView(NguoiDung, db.session, name='Người dùng'))
 admin.add_view(DichVuView(DichVu, db.session, name='Dịch vụ'))
 admin.add_view(ThuocView(Thuoc, db.session, name='Danh mục thuốc'))
-admin.add_view(AdminView(LichKham, db.session, name='Lịch khám'))
-admin.add_view(AdminView(HoaDon, db.session, name='Hóa đơn'))
+admin.add_view(LichKhamView(LichKham, db.session, name='Lịch khám'))
+admin.add_view(HoaDonView(HoaDon, db.session, name='Hóa đơn'))
 admin.add_view(StatsView(name='Báo cáo doanh thu'))
 admin.add_view(LogoutView(name='Đăng xuất'))
