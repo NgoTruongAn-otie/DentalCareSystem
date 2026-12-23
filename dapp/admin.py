@@ -35,6 +35,7 @@ class ThuocView(AdminView):
     column_searchable_list = ['tenThuoc']
     column_filters = ['tenThuoc', 'donGia', 'active', 'hanSuDung']
     can_export = True
+    export_types = ['xlsx']
     edit_modal = True
     column_labels = {
         'tenThuoc': 'Tên thuốc',
