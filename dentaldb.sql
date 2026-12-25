@@ -18,6 +18,36 @@ USE `dentaldb`;
 /*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
 
 --
+-- Table structure for table `bac_si`
+--
+
+DROP TABLE IF EXISTS `bac_si`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `bac_si` (
+  `tenBacSi` varchar(100) NOT NULL,
+  `nguoiDung_id` int NOT NULL,
+  `chuyenKhoa` enum('CHINH_NHA','NHA_KHOA_TONG_QUAT','CAY_GHEP_IMPLANT') NOT NULL,
+  `chungChiHanhNghe` varchar(100) NOT NULL,
+  `id` int NOT NULL AUTO_INCREMENT,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `nguoiDung_id` (`nguoiDung_id`),
+  UNIQUE KEY `chungChiHanhNghe` (`chungChiHanhNghe`),
+  CONSTRAINT `bac_si_ibfk_1` FOREIGN KEY (`nguoiDung_id`) REFERENCES `nguoi_dung` (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `bac_si`
+--
+
+LOCK TABLES `bac_si` WRITE;
+/*!40000 ALTER TABLE `bac_si` DISABLE KEYS */;
+INSERT INTO `bac_si` VALUES ('BS. Trần Minh Khoa',7,'CHINH_NHA','CCHN-001/BYT',1),('BS. Lê Thu Hà',10,'NHA_KHOA_TONG_QUAT','CCHN-002/BYT',2),('BS. Phạm Quốc Bảo',11,'CAY_GHEP_IMPLANT','CCHN-003/BYT',3);
+/*!40000 ALTER TABLE `bac_si` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
 -- Table structure for table `chi_tiet_dieu_tri`
 --
 
@@ -35,7 +65,7 @@ CREATE TABLE `chi_tiet_dieu_tri` (
   KEY `dichVu_id` (`dichVu_id`),
   CONSTRAINT `chi_tiet_dieu_tri_ibfk_1` FOREIGN KEY (`phieuDieuTri_id`) REFERENCES `phieu_dieu_tri` (`id`),
   CONSTRAINT `chi_tiet_dieu_tri_ibfk_2` FOREIGN KEY (`dichVu_id`) REFERENCES `dich_vu` (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=11 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -44,7 +74,7 @@ CREATE TABLE `chi_tiet_dieu_tri` (
 
 LOCK TABLES `chi_tiet_dieu_tri` WRITE;
 /*!40000 ALTER TABLE `chi_tiet_dieu_tri` DISABLE KEYS */;
-INSERT INTO `chi_tiet_dieu_tri` VALUES (2,4,1500000,NULL,3),(4,1,100000,NULL,5),(6,5,2000000,NULL,7),(8,2,250000,NULL,9),(9,2,250000,NULL,10);
+INSERT INTO `chi_tiet_dieu_tri` VALUES (1,3,350000,NULL,1);
 /*!40000 ALTER TABLE `chi_tiet_dieu_tri` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -66,7 +96,7 @@ CREATE TABLE `chi_tiet_don_thuoc` (
   KEY `thuoc_id` (`thuoc_id`),
   CONSTRAINT `chi_tiet_don_thuoc_ibfk_1` FOREIGN KEY (`donThuoc_id`) REFERENCES `don_thuoc` (`id`),
   CONSTRAINT `chi_tiet_don_thuoc_ibfk_2` FOREIGN KEY (`thuoc_id`) REFERENCES `thuoc` (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=9 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -75,7 +105,7 @@ CREATE TABLE `chi_tiet_don_thuoc` (
 
 LOCK TABLES `chi_tiet_don_thuoc` WRITE;
 /*!40000 ALTER TABLE `chi_tiet_don_thuoc` DISABLE KEYS */;
-INSERT INTO `chi_tiet_don_thuoc` VALUES (2,1,10,'Uống 2 viên/ngày (sáng 1, tối 1) sau khi ăn',2),(4,2,6,'Uống 2 viên/ngày (sáng 1, tối 1) sau khi ăn',4),(6,4,3,'Súc miệng 2 lần/ngày sau khi đánh răng (sáng & tối)',6),(8,1,2,'Súc miệng 2 lần/ngày sau khi đánh răng (sáng & tối)',8);
+INSERT INTO `chi_tiet_don_thuoc` VALUES (1,1,1,'',1);
 /*!40000 ALTER TABLE `chi_tiet_don_thuoc` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -121,7 +151,7 @@ CREATE TABLE `don_thuoc` (
   PRIMARY KEY (`id`),
   UNIQUE KEY `phieuDieuTri_id` (`phieuDieuTri_id`),
   CONSTRAINT `don_thuoc_ibfk_1` FOREIGN KEY (`phieuDieuTri_id`) REFERENCES `phieu_dieu_tri` (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=9 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -130,7 +160,7 @@ CREATE TABLE `don_thuoc` (
 
 LOCK TABLES `don_thuoc` WRITE;
 /*!40000 ALTER TABLE `don_thuoc` DISABLE KEYS */;
-INSERT INTO `don_thuoc` VALUES ('2026-12-21 18:35:59',NULL,2,2),('2026-12-21 19:05:39',NULL,4,4),('2026-12-21 19:49:34',NULL,6,6),('2026-12-21 20:24:23',NULL,8,8);
+INSERT INTO `don_thuoc` VALUES ('2026-12-25 15:25:10',NULL,1,1);
 /*!40000 ALTER TABLE `don_thuoc` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -152,7 +182,7 @@ CREATE TABLE `hoa_don` (
   PRIMARY KEY (`id`),
   UNIQUE KEY `phieuDieuTri_id` (`phieuDieuTri_id`),
   CONSTRAINT `hoa_don_ibfk_1` FOREIGN KEY (`phieuDieuTri_id`) REFERENCES `phieu_dieu_tri` (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=10 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -161,7 +191,7 @@ CREATE TABLE `hoa_don` (
 
 LOCK TABLES `hoa_don` WRITE;
 /*!40000 ALTER TABLE `hoa_don` DISABLE KEYS */;
-INSERT INTO `hoa_don` VALUES ('2026-11-20 14:15:00',1500000,50000,0.1,1705000,2,2),('2026-12-21 19:05:39',100000,18000,0.1,129800,4,4),('2026-12-21 19:49:34',2000000,195000,0.1,2414500,6,6),('2026-12-21 20:24:23',250000,10000,0.1,286000,8,8),('2026-12-21 20:25:11',250000,0,0.1,275000,9,9);
+INSERT INTO `hoa_don` VALUES ('2026-12-25 15:25:10',350000,5000,0.1,390500,1,1);
 /*!40000 ALTER TABLE `hoa_don` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -185,9 +215,9 @@ CREATE TABLE `lich_kham` (
   PRIMARY KEY (`id`),
   KEY `bacSi_id` (`bacSi_id`),
   KEY `benhNhan_id` (`benhNhan_id`),
-  CONSTRAINT `lich_kham_ibfk_1` FOREIGN KEY (`bacSi_id`) REFERENCES `nguoi_dung` (`id`),
+  CONSTRAINT `lich_kham_ibfk_1` FOREIGN KEY (`bacSi_id`) REFERENCES `bac_si` (`id`),
   CONSTRAINT `lich_kham_ibfk_2` FOREIGN KEY (`benhNhan_id`) REFERENCES `nguoi_dung` (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=11 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -196,7 +226,7 @@ CREATE TABLE `lich_kham` (
 
 LOCK TABLES `lich_kham` WRITE;
 /*!40000 ALTER TABLE `lich_kham` DISABLE KEYS */;
-INSERT INTO `lich_kham` VALUES ('benhnhan1','0123456789','2026-12-21 00:00:00','08:00 - 09:00','hhhhh','Đã tiếp nhận',10,9,2),('Nguyễn Võ Cao Cường','0896497743','2026-12-21 00:00:00','15:00 - 16:00','đau răng','Đã tiếp nhận',11,12,4),('Ngô Bá Khá','0624864252','2026-12-22 00:00:00','14:00 - 15:00','đau ví','Đã tiếp nhận',7,15,6),('Bùi Xuân Huấn','0857376931','2026-11-12 00:00:00','14:00 - 15:00','nhức răng','Đã tiếp nhận',10,16,8),('Bùi Xuân Huấn','0857376931','2027-01-01 00:00:00','09:00 - 10:00','tái khám','Đã tiếp nhận',11,16,9),('benhnhan1','0123456789','2026-12-21 00:00:00','09:00 - 10:00','ko biết','Đã hủy',7,9,10);
+INSERT INTO `lich_kham` VALUES ('ádfasdf','234234234wf','2026-12-25 00:00:00','10:00 - 11:00','','Đã đặt',1,14,1),('abc','234234234','2026-12-25 00:00:00','09:00 - 10:00','','Đã khám',1,17,2);
 /*!40000 ALTER TABLE `lich_kham` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -220,7 +250,7 @@ CREATE TABLE `nguoi_dung` (
   UNIQUE KEY `soDienThoai` (`soDienThoai`),
   UNIQUE KEY `email` (`email`),
   UNIQUE KEY `tenDangNhap` (`tenDangNhap`)
-) ENGINE=InnoDB AUTO_INCREMENT=17 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=18 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -229,7 +259,7 @@ CREATE TABLE `nguoi_dung` (
 
 LOCK TABLES `nguoi_dung` WRITE;
 /*!40000 ALTER TABLE `nguoi_dung` DISABLE KEYS */;
-INSERT INTO `nguoi_dung` VALUES (7,'Trần','Minh Khoa','0900000002','bacsi@pac.com','bacsi1','scrypt:32768:8:1$w9AZXESBT8CSPeWk$4d01332b1caf0691f93f75c052d26db9359cd07448d310a46265f099f5ce59aada6805d3e4a5cc17e869402ae747bb72eb413021735fa1baeb2cf777ee33080d','BAC_SI'),(8,'Nguyễn','Thu Hà','0900000003','nhanvien@pac.com','nhanvien1','scrypt:32768:8:1$w9AZXESBT8CSPeWk$4d01332b1caf0691f93f75c052d26db9359cd07448d310a46265f099f5ce59aada6805d3e4a5cc17e869402ae747bb72eb413021735fa1baeb2cf777ee33080d','NHAN_VIEN'),(9,'Lê','Văn A','0900000004','benhnhan@pac.com','benhnhan1','scrypt:32768:8:1$w9AZXESBT8CSPeWk$4d01332b1caf0691f93f75c052d26db9359cd07448d310a46265f099f5ce59aada6805d3e4a5cc17e869402ae747bb72eb413021735fa1baeb2cf777ee33080d','BENH_NHAN'),(10,'Lê','Thu Hà','0900000005','bacsi2@pac.com','bacsi2','scrypt:32768:8:1$8y4aNeAjgewByDzH$5a2c173511fc9260238f3e1be5162616e60081abd1eb3b48ba2ad5e484553d272013b2fb0f9e65d7932697717a3ba655a1eac47baac1b2b2847ac2c8a0b2baad','BAC_SI'),(11,'Phạm','Quốc Bảo','0900000006','bacsi3@pac.com','bacsi3','scrypt:32768:8:1$8y4aNeAjgewByDzH$5a2c173511fc9260238f3e1be5162616e60081abd1eb3b48ba2ad5e484553d272013b2fb0f9e65d7932697717a3ba655a1eac47baac1b2b2847ac2c8a0b2baad','BAC_SI'),(12,'Nguyễn Võ Cao','Cường','0896497743','haichanbank@pac.com','cuongcao','scrypt:32768:8:1$908ttuzG3vL95CXo$d3580815efb96d1f966d8029c98dd4588d584e7055e6a950c2eb4ec67748cb07b5791ec077d0eb6646d88ae4420ed167d5d6ba3a5de2ebc520e079996914bdc2','BENH_NHAN'),(13,'Phạm Ngọc Huy','Phúc','0383759335','phucnek@pac.com','phucpahm','scrypt:32768:8:1$mJzUAU1byFfEaVMI$f7c9335029d2854d58619065ec58fea3507acef3e1d3cdbe5b316674feb43bf6e793ab9330415e4472593a92c6be95931710ea900456d9c069230f233015698e','ADMIN'),(14,'Ngô Trường','An','0256164829','anngo210726@pac.com','otie','scrypt:32768:8:1$mJzUAU1byFfEaVMI$f7c9335029d2854d58619065ec58fea3507acef3e1d3cdbe5b316674feb43bf6e793ab9330415e4472593a92c6be95931710ea900456d9c069230f233015698e','NHAN_VIEN'),(15,'Ngô Bá','Khá','0624864252','nbk@gmail.com','Khá Bảnh','scrypt:32768:8:1$mYMWHmtCKrugO52M$8d0f22ff50962a8ac9408e69bfe65bf818ef869d54692d71a83b38c05b2aab20f1b7cd7da054c6a8f81a31c009b38e8aaadaa9055e6e45f8e156b6e06e2d8966','BENH_NHAN'),(16,'Bùi Xuân','Huấn','0857376931','xuanhuan@gmail.com','Huấn Hoa Hồng','scrypt:32768:8:1$E8xBfxinNFXug24Q$396e463337b783791c8c7ced5388ec566c04de0a822a3d958cb34439427bd5298df97ec72e684002c54fef0a1affb8374548c1f35a3557a4a2020e74d34ade31','BENH_NHAN');
+INSERT INTO `nguoi_dung` VALUES (7,'Trần','Minh Khoa','0900000002','bacsi@pac.com','bacsi1','scrypt:32768:8:1$w9AZXESBT8CSPeWk$4d01332b1caf0691f93f75c052d26db9359cd07448d310a46265f099f5ce59aada6805d3e4a5cc17e869402ae747bb72eb413021735fa1baeb2cf777ee33080d','BAC_SI'),(8,'Nguyễn','Thu Hà','0900000003','nhanvien@pac.com','nhanvien1','scrypt:32768:8:1$w9AZXESBT8CSPeWk$4d01332b1caf0691f93f75c052d26db9359cd07448d310a46265f099f5ce59aada6805d3e4a5cc17e869402ae747bb72eb413021735fa1baeb2cf777ee33080d','NHAN_VIEN'),(9,'Lê','Văn A','0900000004','benhnhan@pac.com','benhnhan1','scrypt:32768:8:1$w9AZXESBT8CSPeWk$4d01332b1caf0691f93f75c052d26db9359cd07448d310a46265f099f5ce59aada6805d3e4a5cc17e869402ae747bb72eb413021735fa1baeb2cf777ee33080d','BENH_NHAN'),(10,'Lê','Thu Hà','0900000005','bacsi2@pac.com','bacsi2','scrypt:32768:8:1$8y4aNeAjgewByDzH$5a2c173511fc9260238f3e1be5162616e60081abd1eb3b48ba2ad5e484553d272013b2fb0f9e65d7932697717a3ba655a1eac47baac1b2b2847ac2c8a0b2baad','BAC_SI'),(11,'Phạm','Quốc Bảo','0900000006','bacsi3@pac.com','bacsi3','scrypt:32768:8:1$8y4aNeAjgewByDzH$5a2c173511fc9260238f3e1be5162616e60081abd1eb3b48ba2ad5e484553d272013b2fb0f9e65d7932697717a3ba655a1eac47baac1b2b2847ac2c8a0b2baad','BAC_SI'),(12,'Nguyễn Võ Cao','Cường','0896497743','haichanbank@pac.com','cuongcao','scrypt:32768:8:1$908ttuzG3vL95CXo$d3580815efb96d1f966d8029c98dd4588d584e7055e6a950c2eb4ec67748cb07b5791ec077d0eb6646d88ae4420ed167d5d6ba3a5de2ebc520e079996914bdc2','BENH_NHAN'),(13,'Phạm Ngọc Huy','Phúc','0383759335','phucnek@pac.com','phucpahm','scrypt:32768:8:1$mJzUAU1byFfEaVMI$f7c9335029d2854d58619065ec58fea3507acef3e1d3cdbe5b316674feb43bf6e793ab9330415e4472593a92c6be95931710ea900456d9c069230f233015698e','ADMIN'),(14,'Ngô Trường','An','0256164829','anngo210726@pac.com','otie','scrypt:32768:8:1$mJzUAU1byFfEaVMI$f7c9335029d2854d58619065ec58fea3507acef3e1d3cdbe5b316674feb43bf6e793ab9330415e4472593a92c6be95931710ea900456d9c069230f233015698e','NHAN_VIEN'),(15,'Ngô Bá','Khá','0624864252','nbk@gmail.com','Khá Bảnh','scrypt:32768:8:1$mYMWHmtCKrugO52M$8d0f22ff50962a8ac9408e69bfe65bf818ef869d54692d71a83b38c05b2aab20f1b7cd7da054c6a8f81a31c009b38e8aaadaa9055e6e45f8e156b6e06e2d8966','BENH_NHAN'),(16,'Bùi Xuân','Huấn','0857376931','xuanhuan@gmail.com','Huấn Hoa Hồng','scrypt:32768:8:1$E8xBfxinNFXug24Q$396e463337b783791c8c7ced5388ec566c04de0a822a3d958cb34439427bd5298df97ec72e684002c54fef0a1affb8374548c1f35a3557a4a2020e74d34ade31','BENH_NHAN'),(17,'Hữu','An','12345689','dfgkjsd@gmail.com','huuan','scrypt:32768:8:1$xbjGecqgaNfxWsJU$8606bb7d061538643b7a96abcd86e2899cc1487437e96c1ff99d1cfe75ede7b7184508bb257e350e28f3e7a158fe93cfaa518fc150a9eed921b9398a4109073e','BENH_NHAN');
 /*!40000 ALTER TABLE `nguoi_dung` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -253,9 +283,9 @@ CREATE TABLE `phieu_dieu_tri` (
   KEY `bacSi_id` (`bacSi_id`),
   KEY `benhNhan_id` (`benhNhan_id`),
   CONSTRAINT `phieu_dieu_tri_ibfk_1` FOREIGN KEY (`lichKham_id`) REFERENCES `lich_kham` (`id`),
-  CONSTRAINT `phieu_dieu_tri_ibfk_2` FOREIGN KEY (`bacSi_id`) REFERENCES `nguoi_dung` (`id`),
+  CONSTRAINT `phieu_dieu_tri_ibfk_2` FOREIGN KEY (`bacSi_id`) REFERENCES `bac_si` (`id`),
   CONSTRAINT `phieu_dieu_tri_ibfk_3` FOREIGN KEY (`benhNhan_id`) REFERENCES `nguoi_dung` (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=10 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -264,7 +294,7 @@ CREATE TABLE `phieu_dieu_tri` (
 
 LOCK TABLES `phieu_dieu_tri` WRITE;
 /*!40000 ALTER TABLE `phieu_dieu_tri` DISABLE KEYS */;
-INSERT INTO `phieu_dieu_tri` VALUES ('2026-11-20 13:30:00','Răng khôn hàm dưới mọc lệch, gây đau nhức và sưng nướu','Tiểu phẫu nhổ răng khôn số 8, khâu vết thương và hẹn tái khám cắt chỉ sau 7 ngày',NULL,11,NULL,2),('2026-12-21 19:05:39','đau răng','khám tổng quát',6,7,NULL,4),('2026-12-21 19:49:34','ối dồi ôi','tẩy trắng thôi',8,10,NULL,6),('2026-12-21 20:24:23','tggggg','hhhh',NULL,10,NULL,8),('2026-12-21 20:25:11','jjj','jjj',NULL,11,NULL,9);
+INSERT INTO `phieu_dieu_tri` VALUES ('2026-12-25 15:25:10','bc','',2,1,17,1);
 /*!40000 ALTER TABLE `phieu_dieu_tri` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -307,4 +337,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-12-23  9:48:46
+-- Dump completed on 2026-12-25 15:28:02
