@@ -20,8 +20,22 @@
             {% endwith %}
 
             <form method="POST" action="/treatment">
-                <!-- Nếu bác sĩ bấm từ Lịch khám trong ngày sang (/treatment?lich_id=1) -->
-                <input type="hidden" name="lich_id" value="{{ request.args.get('lich_id', '') }}">
+                <!-- BẮT BUỘC CHỌN LỊCH KHÁM (thay cho input hidden cũ) -->
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Chọn lịch khám / Bệnh nhân <span class="text-danger">*</span></label>
+                    <select name="lich_id" class="form-select" required>
+                        <option value="">-- Chọn lịch khám cần lập phiếu --</option>
+                        {% for l in ds_lich %}
+                        <option value="{{ l.id }}" {% if lich_chon and lich_chon.id == l.id %}selected{% endif %}>
+                            #{{ l.id }} - {{ l.hoTen }} ({{ l.soDienThoai }}) | {{ l.ngayKham.strftime('%d/%m/%Y') }} - {{ l.khungGio }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                    {% if not ds_lich %}
+                    <small class="text-danger">Hiện bạn không có lịch khám nào đang chờ khám. Vui lòng kiểm tra trang Lịch khám trong ngày.</small>
+                    {% endif %}
+                </div>
+
                 <div class="mb-3">
                     <label class="form-label fw-semibold">Chẩn đoán <span class="text-danger">*</span></label>
                     <textarea name="chanDoan" class="form-control" rows="2" required></textarea>

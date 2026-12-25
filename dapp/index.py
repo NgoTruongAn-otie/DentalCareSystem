@@ -173,7 +173,12 @@ def get_user(user_id):
 @app.route('/treatment', methods=['GET', 'POST'])
 @login_required
 def treatment():
+    if current_user.vaiTro.name not in ['BAC_SI', 'ADMIN']:
+        flash('Bạn không có quyền truy cập trang này!', 'danger')
+        return redirect('/')
+
     if request.method == 'POST':
+        lich_id = request.form.get('lich_id', '').strip()
         chan_doan = request.form.get('chanDoan', '').strip()
         huong_dieu_tri = request.form.get('huongDieuTri', '').strip()
         dich_vu_ids = request.form.getlist('dichVu_id')
@@ -181,14 +186,20 @@ def treatment():
         so_luongs = request.form.getlist('soLuong')
         lieu_dungs = request.form.getlist('lieuDung')
 
+        # 1. BẮT BUỘC PHẢI CHỌN LỊCH KHÁM
+        if not lich_id:
+            flash('Vui lòng chọn lịch khám của bệnh nhân trước khi lập phiếu điều trị!', 'danger')
+            return redirect('/doctor/appointments')
+
+        lich = LichKham.query.get(int(lich_id))
+        if not lich:
+            flash('Lịch khám không tồn tại!', 'danger')
+            return redirect('/doctor/appointments')
+
         if not chan_doan or not dich_vu_ids:
             flash('Vui lòng nhập chẩn đoán và chọn ít nhất 1 dịch vụ!', 'danger')
-            return redirect('/treatment')
-
-        # 1. Lưu phiếu điều trị
-        lich_id = request.form.get('lich_id') or request.args.get('lich_id')
-        lich_id = int(lich_id) if lich_id else None
-
+            return redirect(f'/treatment?lich_id={lich_id}')
+        
         benh_nhan_id = None
         if lich_id:
             lich = LichKham.query.get(lich_id)
@@ -205,7 +216,7 @@ def treatment():
         db.session.add(phieu)
         db.session.flush()
 
-        # 2. Lưu chi tiết dịch vụ & tính tiền dịch vụ
+        # 3. Lưu chi tiết dịch vụ & tính tiền dịch vụ
         tong_dv = 0
         for dv_id in dich_vu_ids:
             dv = DichVu.query.get(int(dv_id))
@@ -217,13 +228,13 @@ def treatment():
                     donGia=dv.donGia
                 ))
 
-        # 3. Lưu đơn thuốc & chi tiết đơn thuốc (chỉ tạo khi bác sĩ có chọn thuốc)
+        # 4. Lưu đơn thuốc & chi tiết đơn thuốc
         tong_thuoc = 0
         valid_thuoc = [(t_id, i) for i, t_id in enumerate(thuoc_ids) if t_id]
         if valid_thuoc:
             don_thuoc = DonThuoc(phieuDieuTri_id=phieu.id)
             db.session.add(don_thuoc)
-            db.session.flush()  # Bắt buộc có để SQLAlchemy sinh ra don_thuoc.id ngay
+            db.session.flush()
 
             for t_id, i in valid_thuoc:
                 thuoc = Thuoc.query.get(int(t_id))
@@ -237,7 +248,7 @@ def treatment():
                         lieuDung=lieu_dungs[i] if i < len(lieu_dungs) else ''
                     ))
 
-        # 4. Tự động lập hóa đơn (tính VAT 10% theo yêu cầu đề tài)
+        # 5. Tự động lập hóa đơn (VAT 10%)
         tong_thanh_toan = (tong_dv + tong_thuoc) * 1.1
         db.session.add(HoaDon(
             phieuDieuTri_id=phieu.id,
@@ -246,13 +257,29 @@ def treatment():
             vat=0.1,
             tongThanhToan=tong_thanh_toan
         ))
+
+        # 6. Cập nhật trạng thái lịch khám thành 'Đã khám'
+        lich.trangThai = 'Đã khám'
+
         db.session.commit()
         flash(f'Lập phiếu thành công! Tổng hóa đơn (gồm 10% VAT): {tong_thanh_toan:,.0f} VNĐ', 'success')
-        return redirect('/treatment')
+        return redirect('/doctor/appointments')
+
+    # --- GET: Bắt buộc lấy danh sách lịch khám chờ khám ---
+    lich_id_param = request.args.get('lich_id', '').strip()
+    lich_chon = LichKham.query.get(int(lich_id_param)) if lich_id_param else None
+
+    # Lấy các lịch khám của bác sĩ này chưa bị hủy và chưa khám xong
+    ds_lich = LichKham.query.filter(
+        LichKham.bacSi_id == current_user.id,
+        LichKham.trangThai.in_(['Đã đặt', 'Đã tiếp nhận'])
+    ).order_by(LichKham.ngayKham.asc(), LichKham.khungGio.asc()).all()
 
     return render_template('treatment.html',
                            dich_vu_list=dao.load_dich_vu(),
-                           thuoc_list=dao.load_thuoc_con_han())
+                           thuoc_list=dao.load_thuoc_con_han(),
+                           ds_lich=ds_lich,
+                           lich_chon=lich_chon)
 
 @app.route('/staff/appointments')
 @login_required
