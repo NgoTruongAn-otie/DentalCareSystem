@@ -270,11 +270,12 @@ def treatment():
     lich_chon = LichKham.query.get(int(lich_id_param)) if lich_id_param else None
 
     # Lấy các lịch khám của bác sĩ này chưa bị hủy và chưa khám xong
-    ds_lich = LichKham.query.filter(
-        LichKham.bacSi_id == current_user.id,
-        LichKham.trangThai.in_(['Đã đặt', 'Đã tiếp nhận'])
-    ).order_by(LichKham.ngayKham.asc(), LichKham.khungGio.asc()).all()
-
+    ds_lich = []
+    if current_user.bacSi:
+        ds_lich = LichKham.query.filter(
+            LichKham.bacSi_id == current_user.bacSi.id,
+            LichKham.trangThai.in_(['Đã đặt', 'Đã tiếp nhận'])
+        ).order_by(LichKham.ngayKham.asc(), LichKham.khungGio.asc()).all()
     return render_template('treatment.html',
                            dich_vu_list=dao.load_dich_vu(),
                            thuoc_list=dao.load_thuoc_con_han(),
