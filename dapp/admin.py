@@ -5,7 +5,7 @@ from flask import redirect, request
 from wtforms import FloatField
 
 from dapp import app, db, dao
-from dapp.models import NguoiDung, UserRole, DichVu, Thuoc, LichKham, HoaDon
+from dapp.models import NguoiDung, UserRole, DichVu, Thuoc, LichKham, HoaDon, PhieuDieuTri
 
 
 class MyAdminIndexView(AdminIndexView):
@@ -33,7 +33,7 @@ class ThuocView(AdminView):
     form_columns = ['tenThuoc', 'donViTinh', 'donGia', 'soLuongTon', 'hanSuDung', 'active']
     form_overrides = {'donGia': FloatField}
     column_searchable_list = ['tenThuoc']
-    column_filters = ['tenThuoc', 'donGia', 'active', 'hanSuDung']
+    column_filters = ['donGia', 'soLuongTon', 'active', 'hanSuDung']
     can_export = True
     export_types = ['xlsx']
     edit_modal = True
@@ -53,6 +53,7 @@ class DichVuView(AdminView):
     form_columns = ['tenDichVu', 'donGia', 'moTa']
     form_overrides = {'donGia': FloatField}
     column_searchable_list = ['tenDichVu']
+    column_filters = ['donGia']
     edit_modal = True
     column_labels = {
         'tenDichVu': 'Tên dịch vụ',
@@ -76,6 +77,9 @@ class StatsView(BaseAdminView):
 # 4. Quản lý NGƯỜI DÙNG
 class NguoiDungView(AdminView):
     column_exclude_list = ['matKhau']
+    column_searchable_list = ['ho', 'ten', 'soDienThoai', 'email', 'tenDangNhap']  # <--- Ô tìm kiếm nhanh
+    column_filters = ['vaiTro', 'ho', 'ten']  # <--- Bộ lọc theo vai trò (Admin/Bác sĩ/Nhân viên/Bệnh nhân)
+    edit_modal = True
     column_labels = {
         'ho': 'Họ',
         'ten': 'Tên',
@@ -85,6 +89,10 @@ class NguoiDungView(AdminView):
         'matKhau': 'Mật khẩu',
         'vaiTro': 'Vai trò',
     }
+
+    def on_model_delete(self, model):
+        LichKham.query.filter_by(benhNhan_id=model.id).update({'benhNhan_id': None})
+        PhieuDieuTri.query.filter_by(benhNhan_id=model.id).update({'benhNhan_id': None})
 
 # 5. Quản lý LỊCH KHÁM
 class LichKhamView(AdminView):
