@@ -1,7 +1,7 @@
 from flask import render_template, request, redirect, flash
 from flask_login import login_user, logout_user, login_required, current_user
 from dapp import app, dao, login, db
-from dapp.models import PhieuDieuTri, ChiTietDieuTri, DonThuoc, ChiTietDonThuoc, HoaDon, DichVu, Thuoc
+from dapp.models import PhieuDieuTri, ChiTietDieuTri, DonThuoc, ChiTietDonThuoc, HoaDon, DichVu, Thuoc, LichKham
 from datetime import datetime
 
 @app.route('/')
@@ -68,7 +68,13 @@ def doctor_appointments():
     else:
         ngay_kham = datetime.today().date()
 
-    ds_lich = dao.load_doctor_appointments(current_user.id, ngay_kham)
+    if current_user.vaiTro.name == 'ADMIN':
+        ds_lich = dao.load_doctor_appointments(ngay_kham=ngay_kham)
+    elif current_user.bacSi:
+        ds_lich = dao.load_doctor_appointments(current_user.bacSi.id, ngay_kham)
+    else:
+        ds_lich = []
+
     return render_template('doctor_appointments.html', ds_lich=ds_lich, ngay_chon=ngay_kham.strftime('%Y-%m-%d'))
 
 @app.route('/doctor/patients')
@@ -103,11 +109,10 @@ def login_process():
     mat_khau = request.form.get('matKhau', '')
 
     user = dao.authenticate(ten_dang_nhap=ten_dang_nhap, mat_khau=mat_khau)
-    next_page = request.args.get('next')
 
     if user:
         login_user(user=user)
-        return redirect(next_page) if next_page else redirect('/')
+        return redirect('/')
     else:
         flash('Thông tin đăng nhập không hợp lệ! Vui lòng kiểm tra lại!', 'danger')
         return redirect('/login')
@@ -184,11 +189,18 @@ def treatment():
         lich_id = request.form.get('lich_id') or request.args.get('lich_id')
         lich_id = int(lich_id) if lich_id else None
 
+        benh_nhan_id = None
+        if lich_id:
+            lich = LichKham.query.get(lich_id)
+            if lich:
+                benh_nhan_id = lich.benhNhan_id
+
         phieu = PhieuDieuTri(
             chanDoan=chan_doan,
             huongDieuTri=huong_dieu_tri,
-            bacSi_id=current_user.id,
-            lichKham_id=lich_id
+            bacSi_id=current_user.bacSi.id,
+            lichKham_id=lich_id,
+            benhNhan_id=benh_nhan_id
         )
         db.session.add(phieu)
         db.session.flush()

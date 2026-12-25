@@ -1,12 +1,14 @@
 from werkzeug.security import generate_password_hash, check_password_hash
 from dapp import db
-from dapp.models import NguoiDung, UserRole, DichVu, Thuoc, LichKham, PhieuDieuTri, ChiTietDieuTri, ChiTietDonThuoc, HoaDon
+from dapp.models import NguoiDung, UserRole, DichVu, Thuoc, LichKham, PhieuDieuTri, ChiTietDieuTri, ChiTietDonThuoc, HoaDon, BacSi
 from sqlalchemy import func, extract, or_
 from datetime import datetime
 
 def get_user_by_id(user_id):
     return NguoiDung.query.get(int(user_id))
 
+def load_bac_si():
+    return BacSi.query.all()
 
 def authenticate(ten_dang_nhap, mat_khau):
     user = NguoiDung.query.filter(NguoiDung.tenDangNhap == ten_dang_nhap.strip()).first()
@@ -49,8 +51,6 @@ def load_thuoc_con_han():
     # Chỉ lấy thuốc đang active và chưa hết hạn sử dụng
     return Thuoc.query.filter(Thuoc.active == True, Thuoc.hanSuDung >= datetime.now()).all()
 
-def load_bac_si():
-    return NguoiDung.query.filter(NguoiDung.vaiTro == UserRole.BAC_SI).all()
 
 # --- THỐNG KÊ DOANH THU  ---
 def stats_revenue_by_month(year=2026):
@@ -74,14 +74,14 @@ def stats_revenue_by_month(year=2026):
 
 def stats_revenue_by_doctor():
     return db.session.query(
-        NguoiDung.id,
+        BacSi.id,
         NguoiDung.ho,
         NguoiDung.ten,
         func.sum(HoaDon.tongThanhToan).label('tong_doanh_thu')
-    ).join(PhieuDieuTri, PhieuDieuTri.bacSi_id == NguoiDung.id)\
+    ).join(BacSi, BacSi.nguoiDung_id == NguoiDung.id)\
+     .join(PhieuDieuTri, PhieuDieuTri.bacSi_id == BacSi.id)\
      .join(HoaDon, HoaDon.phieuDieuTri_id == PhieuDieuTri.id)\
-     .filter(NguoiDung.vaiTro == UserRole.BAC_SI)\
-     .group_by(NguoiDung.id).all()
+     .group_by(BacSi.id, NguoiDung.ho, NguoiDung.ten).all()
 
 
 def count_appointments_by_doctor_and_date(bac_si_id, ngay_kham):
@@ -143,13 +143,14 @@ def cancel_appointment(lich_id):
         return True
     return False
 
-def load_doctor_appointments(bac_si_id, ngay_kham=None):
-    query = LichKham.query.filter(
-        LichKham.bacSi_id == int(bac_si_id),
-        LichKham.trangThai != 'Đã hủy'
-    )
+def load_doctor_appointments(bac_si_id=None, ngay_kham=None):
+    query = LichKham.query.filter(LichKham.trangThai != 'Đã hủy')
+
+    if bac_si_id:
+        query = query.filter(LichKham.bacSi_id == int(bac_si_id))
     if ngay_kham:
         query = query.filter(LichKham.ngayKham == ngay_kham)
+
     return query.order_by(LichKham.ngayKham.asc(), LichKham.khungGio.asc()).all()
 
 def search_patient_records(kw=None):

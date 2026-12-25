@@ -5,11 +5,18 @@ from flask_login import UserMixin
 from datetime import datetime
 from sqlalchemy.orm import relationship
 
+
 class UserRole(enum.Enum):
     ADMIN = 'ADMIN'
     BAC_SI = 'BAC_SI'
     NHAN_VIEN = 'NHAN_VIEN'
     BENH_NHAN = 'BENH_NHAN'
+
+
+class ChuyenKhoa(enum.Enum):
+    CHINH_NHA = 'Chuyên khoa Chỉnh nha'
+    NHA_KHOA_TONG_QUAT = 'Nha khoa tổng quát'
+    CAY_GHEP_IMPLANT = 'Cấy ghép Implant'
 
 
 class BaseModel(db.Model):
@@ -28,6 +35,21 @@ class NguoiDung(BaseModel, UserMixin):
 
     def __str__(self):
         return f"{self.ho} {self.ten}"
+
+
+class BacSi(BaseModel):
+    __tablename__ = 'bac_si'
+
+    tenBacSi = Column(String(100), nullable=False)
+    nguoiDung_id = Column(Integer, ForeignKey(NguoiDung.id), nullable=False, unique=True)
+    chuyenKhoa = Column(Enum(ChuyenKhoa), nullable=False)
+    chungChiHanhNghe = Column(String(100), nullable=False, unique=True)
+
+    nguoiDung = relationship('NguoiDung', backref=db.backref('bacSi', uselist=False))
+
+    def __str__(self):
+        return f"{self.tenBacSi} - {self.chuyenKhoa.value}"
+
 
 class DichVu(BaseModel):
     tenDichVu = Column(String(100), nullable=False, unique=True)
@@ -57,10 +79,10 @@ class LichKham(BaseModel):
     khungGio = Column(String(30), nullable=False)
     lyDoKham = Column(Text)
     trangThai = Column(String(30), default='Đã đặt')  # Đã đặt / Đã khám / Đã hủy
-    bacSi_id = Column(Integer, ForeignKey(NguoiDung.id), nullable=False)
+    bacSi_id = Column(Integer, ForeignKey(BacSi.id), nullable=False)
     benhNhan_id = Column(Integer, ForeignKey(NguoiDung.id), nullable=True)
 
-    bacSi = relationship('NguoiDung', foreign_keys=[bacSi_id])
+    bacSi = relationship('BacSi', foreign_keys=[bacSi_id])
     benhNhan = relationship('NguoiDung', foreign_keys=[benhNhan_id])
 
 
@@ -69,13 +91,15 @@ class PhieuDieuTri(BaseModel):
     chanDoan = Column(Text, nullable=False)
     huongDieuTri = Column(Text)
     lichKham_id = Column(Integer, ForeignKey(LichKham.id), nullable=True)
-    bacSi_id = Column(Integer, ForeignKey(NguoiDung.id), nullable=False)
+    bacSi_id = Column(Integer, ForeignKey(BacSi.id), nullable=False)
     benhNhan_id = Column(Integer, ForeignKey(NguoiDung.id), nullable=True)
 
     chiTietDichVu = relationship('ChiTietDieuTri', backref='phieuDieuTri', lazy=True)
     donThuoc = relationship('DonThuoc', backref='phieuDieuTri', uselist=False)
     hoaDon = relationship('HoaDon', backref='phieuDieuTri', uselist=False)
     lichKham = relationship('LichKham', backref='phieu_dieu_tri', lazy=True)
+    bacSi = relationship('BacSi', foreign_keys=[bacSi_id])
+
 
 class DonThuoc(BaseModel):
     ngayKe = Column(DateTime, default=datetime.now)
@@ -83,6 +107,7 @@ class DonThuoc(BaseModel):
     phieuDieuTri_id = Column(Integer, ForeignKey(PhieuDieuTri.id), nullable=False, unique=True)
 
     chiTietDonThuoc = relationship('ChiTietDonThuoc', backref='donThuoc', lazy=True)
+
 
 class ChiTietDieuTri(BaseModel):
     phieuDieuTri_id = Column(Integer, ForeignKey(PhieuDieuTri.id), nullable=False)
@@ -109,6 +134,7 @@ class HoaDon(BaseModel):
     vat = Column(Float, default=0.1)  # VAT mặc định 10%
     tongThanhToan = Column(Float, default=0)
     phieuDieuTri_id = Column(Integer, ForeignKey(PhieuDieuTri.id), nullable=False, unique=True)
+
 
 if __name__ == '__main__':
     with app.app_context():
@@ -137,4 +163,22 @@ if __name__ == '__main__':
                 db.session.add(u)
 
         db.session.commit()
-        print("Đã tạo xong các tài khoản test!")
+
+        bac_si_data = [
+            ('bacsi1', 'BS. Trần Minh Khoa', ChuyenKhoa.CHINH_NHA, 'CCHN-001/BYT'),
+            ('bacsi2', 'BS. Lê Thu Hà', ChuyenKhoa.NHA_KHOA_TONG_QUAT, 'CCHN-002/BYT'),
+            ('bacsi3', 'BS. Phạm Quốc Bảo', ChuyenKhoa.CAY_GHEP_IMPLANT, 'CCHN-003/BYT'),
+        ]
+
+        for username, ten_bs, chuyen_khoa, cchn in bac_si_data:
+            nd = NguoiDung.query.filter_by(tenDangNhap=username).first()
+            if nd and not BacSi.query.filter_by(nguoiDung_id=nd.id).first():
+                db.session.add(BacSi(
+                    tenBacSi=ten_bs,
+                    nguoiDung_id=nd.id,
+                    chuyenKhoa=chuyen_khoa,
+                    chungChiHanhNghe=cchn
+                ))
+
+        db.session.commit()
+        print("Đã tạo xong các tài khoản test và dữ liệu bác sĩ!")
