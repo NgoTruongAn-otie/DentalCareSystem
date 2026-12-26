@@ -8,21 +8,24 @@
         <h4 class="fw-bold mb-3">Tra cứu lịch khám</h4>
 
         {% with messages = get_flashed_messages(with_categories=true) %}
-            {% if messages %}
-                {% for category, message in messages %}
-                <div class="alert alert-{{ category }} alert-dismissible fade show">
-                    {{ message }}
-                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                </div>
-                {% endfor %}
-            {% endif %}
+        {% if messages %}
+        {% for category, message in messages %}
+        <div class="alert alert-{{ category }} alert-dismissible fade show">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
+        {% endif %}
         {% endwith %}
 
         <form method="get" action="/appointments" class="row g-2 mb-4">
+            {% if current_user.vaiTro.name != 'BENH_NHAN' %}
             <div class="col-md-5">
-                <input type="text" name="kw" class="form-control" placeholder="Tìm theo họ tên hoặc số điện thoại..." value="{{ request.args.get('kw', '') }}">
+                <input type="text" name="kw" class="form-control" placeholder="Tìm theo họ tên hoặc số điện thoại..."
+                       value="{{ request.args.get('kw', '') }}">
             </div>
-            <div class="col-md-4">
+            {% endif %}
+            <div class="{% if current_user.vaiTro.name != 'BENH_NHAN' %} col-md-4 {% else %}col-md-9 {% endif %}">
                 <input type="date" name="ngayKham" class="form-control" value="{{ request.args.get('ngayKham', '') }}">
             </div>
             <div class="col-md-3">
@@ -33,46 +36,47 @@
         <div class="table-responsive">
             <table class="table table-bordered align-middle">
                 <thead class="table-light">
-                    <tr>
-                        <th>ID</th>
-                        <th>Họ tên</th>
-                        <th>SĐT</th>
-                        <th>Bác sĩ</th>
-                        <th>Ngày khám</th>
-                        <th>Khung giờ</th>
-                        <th>Trạng thái</th>
-                        <th>Thao tác</th>
-                    </tr>
+                <tr>
+                    <th>ID</th>
+                    <th>Họ tên</th>
+                    <th>SĐT</th>
+                    <th>Bác sĩ</th>
+                    <th>Ngày khám</th>
+                    <th>Khung giờ</th>
+                    <th>Trạng thái</th>
+                    <th>Thao tác</th>
+                </tr>
                 </thead>
                 <tbody>
-                    {% for l in ds_lich %}
-                    <tr>
-                        <td>{{ l.id }}</td>
-                        <td>{{ l.hoTen }}</td>
-                        <td>{{ l.soDienThoai }}</td>
-                        <td>BS. {{ l.bacSi.ho }} {{ l.bacSi.ten }}</td>
-                        <td>{{ l.ngayKham.strftime('%d/%m/%Y') }}</td>
-                        <td>{{ l.khungGio }}</td>
-                        <td>
+                {% for l in ds_lich %}
+                <tr>
+                    <td>{{ l.id }}</td>
+                    <td>{{ l.hoTen }}</td>
+                    <td>{{ l.soDienThoai }}</td>
+                    <td>BS. {{ l.bacSi.ho }} {{ l.bacSi.ten }}</td>
+                    <td>{{ l.ngayKham.strftime('%d/%m/%Y') }}</td>
+                    <td>{{ l.khungGio }}</td>
+                    <td>
                             <span class="badge bg-{{ 'success' if l.trangThai == 'Đã khám' else ('danger' if l.trangThai == 'Đã hủy' else 'primary') }}">
                                 {{ l.trangThai }}
                             </span>
-                        </td>
-                        <td>
-                            {% if l.trangThai == 'Đã đặt' and current_user.is_authenticated %}
-                            <form method="post" action="/appointments/cancel/{{ l.id }}" onsubmit="return confirm('Bạn chắc chắn muốn hủy lịch khám này?');">
-                                <button type="submit" class="btn btn-sm btn-outline-danger">Hủy lịch</button>
-                            </form>
-                            {% else %}
-                            <span class="text-muted small">-</span>
-                            {% endif %}
-                        </td>
-                    </tr>
-                    {% else %}
-                    <tr>
-                        <td colspan="8" class="text-center text-muted">Không tìm thấy lịch khám nào!</td>
-                    </tr>
-                    {% endfor %}
+                    </td>
+                    <td>
+                        {% if l.trangThai == 'Đã đặt' and current_user.is_authenticated %}
+                        <form method="post" action="/appointments/cancel/{{ l.id }}"
+                              onsubmit="return confirm('Bạn chắc chắn muốn hủy lịch khám này?');">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Hủy lịch</button>
+                        </form>
+                        {% else %}
+                        <span class="text-muted small">-</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="8" class="text-center text-muted">Không tìm thấy lịch khám nào!</td>
+                </tr>
+                {% endfor %}
                 </tbody>
             </table>
         </div>
