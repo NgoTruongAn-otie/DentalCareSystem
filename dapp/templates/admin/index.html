@@ -2,8 +2,18 @@
 
 {% block body %}
 {% if current_user.is_authenticated %}
-    <h3 class="text-success">Chào quản trị viên {{ current_user.ho }} {{ current_user.ten }}!</h3>
-    <p>Chọn menu phía trên để quản lý Danh mục thuốc, Dịch vụ hoặc xem Báo cáo doanh thu.</p>
+    <div class="row align-items-center mb-3">
+        <div class="col-2 col-md-1">
+            <img src="https://insacmau.com/wp-content/uploads/2024/12/mau-logo-phong-kham-rang-3.jpg"
+                 alt="Avatar"
+                 class="img-fluid rounded-circle"
+                 style="width: 100px; height: 80px; object-fit: cover;">
+        </div>
+        <div class="col-10 col-md-11">
+            <h3 class="text-success mb-1">Chào quản trị viên {{ current_user.ho }} {{ current_user.ten }}!</h3>
+            <p class="mb-0">Chọn menu phía trên để quản lý Danh mục thuốc, Dịch vụ hoặc xem Báo cáo doanh thu.</p>
+        </div>
+    </div>
 {% else %}
     <h1 class="text-center text-success">ĐĂNG NHẬP QUẢN TRỊ</h1>
     <form method="post" action="/login?next=/admin">

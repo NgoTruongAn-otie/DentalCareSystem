@@ -20,6 +20,10 @@ def booking():
         khung_gio = request.form.get('khungGio')
         ly_do_kham = request.form.get('lyDoKham', '').strip()
 
+        if not ngay_kham_str or not khung_gio:
+            flash('Đã qua khung giờ khám trong ngày hôm nay!', 'danger')
+            return redirect('/booking')
+
         ngay_kham = datetime.strptime(ngay_kham_str, '%Y-%m-%d')
 
         now = datetime.now()
