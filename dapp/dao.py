@@ -11,8 +11,8 @@ def load_bac_si():
     return BacSi.query.all()
 
 def authenticate(ten_dang_nhap, mat_khau):
-    user = NguoiDung.query.filter(NguoiDung.tenDangNhap == ten_dang_nhap.strip()).first()
-    if user and check_password_hash(user.matKhau, mat_khau):
+    user = NguoiDung.query.filter_by(tenDangNhap=ten_dang_nhap.strip()).first()
+    if user and user.tenDangNhap == ten_dang_nhap.strip() and check_password_hash(user.matKhau, mat_khau):
         return user
     return None
 
