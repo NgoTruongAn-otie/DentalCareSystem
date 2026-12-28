@@ -13,6 +13,12 @@ class MyAdminIndexView(AdminIndexView):
     def index(self):
         return self.render('admin/index.html', stats=dao.stats_revenue_by_doctor())
 
+    def is_accessible(self) -> bool:
+        return current_user.is_authenticated and current_user.vaiTro == UserRole.ADMIN
+
+    def inaccessible_callback(self, name, **kwargs):
+        return redirect('/')
+
 
 admin = Admin(app=app, name="Nha Khoa PAC - Admin", index_view=MyAdminIndexView())
 
@@ -21,13 +27,18 @@ class AdminView(ModelView):
     def is_accessible(self) -> bool:
         return current_user.is_authenticated and current_user.vaiTro == UserRole.ADMIN
 
+    def inaccessible_callback(self, name, **kwargs):
+        return redirect('/')
+
 
 class BaseAdminView(BaseView):
     def is_accessible(self) -> bool:
         return current_user.is_authenticated and current_user.vaiTro == UserRole.ADMIN
 
+    def inaccessible_callback(self, name, **kwargs):
+        return redirect('/')
 
-# 1. Quản lý DANH MỤC THUỐC
+
 class ThuocView(AdminView):
     column_list = ['id', 'tenThuoc', 'donViTinh', 'donGia', 'soLuongTon', 'hanSuDung', 'active']
     form_columns = ['tenThuoc', 'donViTinh', 'donGia', 'soLuongTon', 'hanSuDung', 'active']
@@ -115,7 +126,7 @@ class LogoutView(BaseAdminView):
     @expose('/')
     def index(self):
         logout_user()
-        return redirect('/admin')
+        return redirect('/')
 
 admin.add_view(NguoiDungView(NguoiDung, db.session, name='Người dùng'))
 admin.add_view(DichVuView(DichVu, db.session, name='Dịch vụ'))
