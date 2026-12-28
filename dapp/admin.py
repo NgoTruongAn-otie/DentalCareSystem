@@ -46,8 +46,6 @@ class ThuocView(AdminView):
         'active': 'Còn sử dụng'
     }
 
-
-# 2. Quản lý DANH MỤC DỊCH VỤ
 class DichVuView(AdminView):
     column_list = ['id', 'tenDichVu', 'donGia', 'moTa']
     form_columns = ['tenDichVu', 'donGia', 'moTa']
@@ -61,8 +59,6 @@ class DichVuView(AdminView):
         'moTa': 'Mô tả'
     }
 
-
-# 3. Trang BÁO CÁO DOANH THU
 class StatsView(BaseAdminView):
     @expose('/')
     def index(self):
@@ -74,7 +70,6 @@ class StatsView(BaseAdminView):
                            doctor_stats=doctor_stats,
                            selected_year=year)
 
-# 4. Quản lý NGƯỜI DÙNG
 class NguoiDungView(AdminView):
     column_exclude_list = ['matKhau']
     column_searchable_list = ['ho', 'ten', 'soDienThoai', 'email', 'tenDangNhap']  # <--- Ô tìm kiếm nhanh
@@ -94,7 +89,6 @@ class NguoiDungView(AdminView):
         LichKham.query.filter_by(benhNhan_id=model.id).update({'benhNhan_id': None})
         PhieuDieuTri.query.filter_by(benhNhan_id=model.id).update({'benhNhan_id': None})
 
-# 5. Quản lý LỊCH KHÁM
 class LichKhamView(AdminView):
     column_labels = {
         'bacSi': 'Bác sĩ',
@@ -107,7 +101,6 @@ class LichKhamView(AdminView):
         'trangThai': 'Trạng thái',
     }
 
-# 6. Quản lý HÓA ĐƠN
 class HoaDonView(AdminView):
     column_labels = {
         'ngayThanhToan': 'Ngày thanh toán',

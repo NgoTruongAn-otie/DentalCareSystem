@@ -1,3 +1,5 @@
+CREATE DATABASE  IF NOT EXISTS `dentaldb` /*!40100 DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci */ /*!80016 DEFAULT ENCRYPTION='N' */;
+USE `dentaldb`;
 -- MySQL dump 10.13  Distrib 8.0.46, for Win64 (x86_64)
 --
 -- Host: localhost    Database: dentaldb
@@ -41,7 +43,7 @@ CREATE TABLE `bac_si` (
 
 LOCK TABLES `bac_si` WRITE;
 /*!40000 ALTER TABLE `bac_si` DISABLE KEYS */;
-INSERT INTO `bac_si` VALUES ('BS. Trần Minh Khoa',7,'CHINH_NHA','CCHN-001/BYT',1),('BS. Lê Thu Hà',10,'NHA_KHOA_TONG_QUAT','CCHN-002/BYT',2),('BS. Phạm Quốc Bảo',11,'CAY_GHEP_IMPLANT','CCHN-003/BYT',3);
+INSERT INTO `bac_si` VALUES ('Trần Minh Khoa',7,'CHINH_NHA','CCHN-001/BYT',1),('Lê Thu Hà',10,'NHA_KHOA_TONG_QUAT','CCHN-002/BYT',2),('Phạm Quốc Bảo',11,'CAY_GHEP_IMPLANT','CCHN-003/BYT',3);
 /*!40000 ALTER TABLE `bac_si` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -240,14 +242,14 @@ CREATE TABLE `nguoi_dung` (
   `ho` varchar(50) NOT NULL,
   `ten` varchar(50) NOT NULL,
   `soDienThoai` varchar(15) NOT NULL,
-  `email` varchar(50) NOT NULL,
+  `email` varchar(50) DEFAULT NULL,
   `tenDangNhap` varchar(20) NOT NULL,
   `matKhau` varchar(255) NOT NULL,
   `vaiTro` enum('ADMIN','BAC_SI','NHAN_VIEN','BENH_NHAN') NOT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `soDienThoai` (`soDienThoai`),
-  UNIQUE KEY `email` (`email`),
-  UNIQUE KEY `tenDangNhap` (`tenDangNhap`)
+  UNIQUE KEY `tenDangNhap` (`tenDangNhap`),
+  UNIQUE KEY `email` (`email`)
 ) ENGINE=InnoDB AUTO_INCREMENT=19 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -335,4 +337,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-12-27  2:31:12
+-- Dump completed on 2026-12-28 10:59:57

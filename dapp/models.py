@@ -28,7 +28,7 @@ class NguoiDung(BaseModel, UserMixin):
     ho = Column(String(50), nullable=False)
     ten = Column(String(50), nullable=False)
     soDienThoai = Column(String(15), nullable=False, unique=True)
-    email = Column(String(50), nullable=False, unique=True)
+    email = Column(String(50), nullable=True, unique=True)
     tenDangNhap = Column(String(20), nullable=False, unique=True)
     matKhau = Column(String(255), nullable=False)
     vaiTro = Column(Enum(UserRole), nullable=False, default=UserRole.BENH_NHAN)
@@ -38,8 +38,6 @@ class NguoiDung(BaseModel, UserMixin):
 
 
 class BacSi(BaseModel):
-    __tablename__ = 'bac_si'
-
     tenBacSi = Column(String(100), nullable=False)
     nguoiDung_id = Column(Integer, ForeignKey(NguoiDung.id), nullable=False, unique=True)
     chuyenKhoa = Column(Enum(ChuyenKhoa), nullable=False)
@@ -141,7 +139,7 @@ if __name__ == '__main__':
         db.create_all()
 
         from werkzeug.security import generate_password_hash
-        pw = generate_password_hash('123456')  # Dùng chung mật khẩu 123456 cho dễ nhớ
+        pw = generate_password_hash('123456')
 
         users = [
             NguoiDung(ho='Phạm Ngọc Huy', ten='Phúc', soDienThoai='0383759335',
@@ -165,9 +163,9 @@ if __name__ == '__main__':
         db.session.commit()
 
         bac_si_data = [
-            ('bacsi1', 'BS. Trần Minh Khoa', ChuyenKhoa.CHINH_NHA, 'CCHN-001/BYT'),
-            ('bacsi2', 'BS. Lê Thu Hà', ChuyenKhoa.NHA_KHOA_TONG_QUAT, 'CCHN-002/BYT'),
-            ('bacsi3', 'BS. Phạm Quốc Bảo', ChuyenKhoa.CAY_GHEP_IMPLANT, 'CCHN-003/BYT'),
+            ('bacsi1', 'Trần Minh Khoa', ChuyenKhoa.CHINH_NHA, 'CCHN-001/BYT'),
+            ('bacsi2', 'Lê Thu Hà', ChuyenKhoa.NHA_KHOA_TONG_QUAT, 'CCHN-002/BYT'),
+            ('bacsi3', 'Phạm Quốc Bảo', ChuyenKhoa.CAY_GHEP_IMPLANT, 'CCHN-003/BYT'),
         ]
 
         for username, ten_bs, chuyen_khoa, cchn in bac_si_data:
@@ -181,4 +179,3 @@ if __name__ == '__main__':
                 ))
 
         db.session.commit()
-        print("Đã tạo xong các tài khoản test và dữ liệu bác sĩ!")

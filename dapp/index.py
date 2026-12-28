@@ -22,12 +22,23 @@ def booking():
 
         ngay_kham = datetime.strptime(ngay_kham_str, '%Y-%m-%d')
 
-        # 1. Kiểm tra trùng khung giờ của bác sĩ
+        now = datetime.now()
+
+        if ngay_kham.date() < now.date():
+            flash('Không thể đặt lịch cho ngày trong quá khứ!', 'danger')
+            return redirect('/booking')
+
+        if ngay_kham.date() == now.date():
+            gio_bat_dau_str = khung_gio.split('-')[0].strip()
+            gio_bat_dau = datetime.strptime(gio_bat_dau_str, '%H:%M').time()
+            if gio_bat_dau <= now.time():
+                flash('Khung giờ này đã qua! Vui lòng chọn khung giờ khác hoặc ngày khác.', 'danger')
+                return redirect('/booking')
+
         if dao.check_duplicate_appointment(bac_si_id, ngay_kham, khung_gio):
             flash('Khung giờ này của bác sĩ đã có người đặt! Vui lòng chọn giờ khác.', 'danger')
             return redirect('/booking')
 
-        # 2. Kiểm tra tối đa 5 lịch khám/ngày/bác sĩ
         if dao.count_appointments_by_doctor_and_date(bac_si_id, ngay_kham) >= 5:
             flash('Bác sĩ đã kín lịch (tối đa 5 lịch khám/ngày)! Vui lòng chọn ngày hoặc bác sĩ khác.', 'danger')
             return redirect('/booking')
@@ -143,7 +154,7 @@ def register_process():
         flash('Mật khẩu KHÔNG khớp!', 'danger')
     elif dao.check_existing_username(ten_dang_nhap=ten_dang_nhap):
         flash(f'Tên đăng nhập {ten_dang_nhap} đã tồn tại!', 'danger')
-    elif dao.check_existing_email(email=email):
+    elif email and dao.check_existing_email(email=email):
         flash('Email đã được sử dụng!', 'danger')
     elif dao.check_existing_phone(so_dien_thoai=so_dien_thoai):
         flash('Số điện thoại đã được sử dụng!', 'danger')
@@ -170,6 +181,7 @@ def register_process():
 def get_user(user_id):
     return dao.get_user_by_id(user_id)
 
+
 @app.route('/treatment', methods=['GET', 'POST'])
 @login_required
 def treatment():
@@ -186,7 +198,6 @@ def treatment():
         so_luongs = request.form.getlist('soLuong')
         lieu_dungs = request.form.getlist('lieuDung')
 
-        # 1. BẮT BUỘC PHẢI CHỌN LỊCH KHÁM
         if not lich_id:
             flash('Vui lòng chọn lịch khám của bệnh nhân trước khi lập phiếu điều trị!', 'danger')
             return redirect('/doctor/appointments')
@@ -216,7 +227,6 @@ def treatment():
         db.session.add(phieu)
         db.session.flush()
 
-        # 3. Lưu chi tiết dịch vụ & tính tiền dịch vụ
         tong_dv = 0
         for dv_id in dich_vu_ids:
             dv = DichVu.query.get(int(dv_id))
@@ -228,7 +238,6 @@ def treatment():
                     donGia=dv.donGia
                 ))
 
-        # 4. Lưu đơn thuốc & chi tiết đơn thuốc
         tong_thuoc = 0
         valid_thuoc = [(t_id, i) for i, t_id in enumerate(thuoc_ids) if t_id]
         if valid_thuoc:
@@ -248,7 +257,6 @@ def treatment():
                         lieuDung=lieu_dungs[i] if i < len(lieu_dungs) else ''
                     ))
 
-        # 5. Tự động lập hóa đơn (VAT 10%)
         tong_thanh_toan = (tong_dv + tong_thuoc) * 1.1
         db.session.add(HoaDon(
             phieuDieuTri_id=phieu.id,
@@ -258,18 +266,15 @@ def treatment():
             tongThanhToan=tong_thanh_toan
         ))
 
-        # 6. Cập nhật trạng thái lịch khám thành 'Đã khám'
         lich.trangThai = 'Đã khám'
 
         db.session.commit()
         flash(f'Lập phiếu thành công! Tổng hóa đơn (gồm 10% VAT): {tong_thanh_toan:,.0f} VNĐ', 'success')
         return redirect('/doctor/appointments')
 
-    # --- GET: Bắt buộc lấy danh sách lịch khám chờ khám ---
     lich_id_param = request.args.get('lich_id', '').strip()
     lich_chon = LichKham.query.get(int(lich_id_param)) if lich_id_param else None
 
-    # Lấy các lịch khám của bác sĩ này chưa bị hủy và chưa khám xong
     ds_lich = []
     if current_user.bacSi:
         ds_lich = LichKham.query.filter(
@@ -281,6 +286,7 @@ def treatment():
                            thuoc_list=dao.load_thuoc_con_han(),
                            ds_lich=ds_lich,
                            lich_chon=lich_chon)
+
 
 @app.route('/staff/appointments')
 @login_required
@@ -324,4 +330,4 @@ def staff_invoices():
 if __name__ == '__main__':
     with app.app_context():
         from dapp import admin
-        app.run(debug=True)
+        app.run(debug=True, port=5001)

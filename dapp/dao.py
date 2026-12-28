@@ -16,18 +16,14 @@ def authenticate(ten_dang_nhap, mat_khau):
         return user
     return None
 
-
 def check_existing_username(ten_dang_nhap):
     return NguoiDung.query.filter(NguoiDung.tenDangNhap == ten_dang_nhap.strip()).first()
-
 
 def check_existing_email(email):
     return NguoiDung.query.filter(NguoiDung.email == email.strip()).first()
 
-
 def check_existing_phone(so_dien_thoai):
     return NguoiDung.query.filter(NguoiDung.soDienThoai == so_dien_thoai.strip()).first()
-
 
 def add_user(ho, ten, email, so_dien_thoai, ten_dang_nhap, mat_khau):
     hashed_pw = generate_password_hash(mat_khau)
@@ -35,7 +31,7 @@ def add_user(ho, ten, email, so_dien_thoai, ten_dang_nhap, mat_khau):
     user = NguoiDung(
         ho=ho.strip(),
         ten=ten.strip(),
-        email=email.strip(),
+        email=email.strip() if email and email.strip() else None,
         soDienThoai=so_dien_thoai.strip(),
         tenDangNhap=ten_dang_nhap.strip(),
         matKhau=hashed_pw
@@ -43,16 +39,12 @@ def add_user(ho, ten, email, so_dien_thoai, ten_dang_nhap, mat_khau):
     db.session.add(user)
     db.session.commit()
 
-# --- DANH MỤC ---
 def load_dich_vu():
     return DichVu.query.order_by(DichVu.id).all()
 
 def load_thuoc_con_han():
-    # Chỉ lấy thuốc đang active và chưa hết hạn sử dụng
     return Thuoc.query.filter(Thuoc.active == True, Thuoc.hanSuDung >= datetime.now()).all()
 
-
-# --- THỐNG KÊ DOANH THU  ---
 def stats_revenue_by_month(year=2026):
     return db.session.query(
         extract('month', HoaDon.ngayThanhToan),
@@ -83,14 +75,12 @@ def stats_revenue_by_doctor():
      .join(HoaDon, HoaDon.phieuDieuTri_id == PhieuDieuTri.id)\
      .group_by(BacSi.id, NguoiDung.ho, NguoiDung.ten).all()
 
-
 def count_appointments_by_doctor_and_date(bac_si_id, ngay_kham):
     return LichKham.query.filter(
         LichKham.bacSi_id == int(bac_si_id),
         LichKham.ngayKham == ngay_kham,
         LichKham.trangThai != 'Đã hủy'
     ).count()
-
 
 def check_duplicate_appointment(bac_si_id, ngay_kham, khung_gio):
     return LichKham.query.filter(
@@ -99,7 +89,6 @@ def check_duplicate_appointment(bac_si_id, ngay_kham, khung_gio):
         LichKham.khungGio == khung_gio,
         LichKham.trangThai != 'Đã hủy'
     ).first()
-
 
 def add_appointment(ho_ten, so_dien_thoai, bac_si_id, ngay_kham, khung_gio, ly_do_kham, benh_nhan_id=None):
     lich = LichKham(
@@ -115,7 +104,6 @@ def add_appointment(ho_ten, so_dien_thoai, bac_si_id, ngay_kham, khung_gio, ly_d
     db.session.add(lich)
     db.session.commit()
     return lich
-
 
 def search_appointments(kw=None, ngay_kham=None, bac_si_id=None, benh_nhan_id=None):
     query = LichKham.query
@@ -133,7 +121,6 @@ def search_appointments(kw=None, ngay_kham=None, bac_si_id=None, benh_nhan_id=No
         query = query.filter(LichKham.bacSi_id == int(bac_si_id))
 
     return query.order_by(LichKham.ngayKham.desc(), LichKham.id.desc()).all()
-
 
 def cancel_appointment(lich_id):
     lich = LichKham.query.get(lich_id)
